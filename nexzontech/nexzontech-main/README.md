@@ -10,7 +10,7 @@ The website submits enquiries directly to Supabase with a publishable key and in
 
 ## Configure inquiry storage
 
-1. In the Supabase dashboard for project `kumgthflgivumasgsvao`, open **SQL Editor**, create a query, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the table and grants the public website insert permission for inquiry fields only; public reads, updates, and deletes remain disabled.
+1. In the Supabase dashboard for project `fgmeoirnkenpqpkeclky`, open **SQL Editor**, create a query, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the table and grants the public website insert permission for inquiry fields only; public reads, updates, and deletes remain disabled.
 2. To review submissions, sign in to Supabase and open **Table Editor → public.inquiries**. Only Supabase project members can view the saved inquiry records.
 
 The Supabase project URL and publishable key are configured in `nexzontech/index.html`. The publishable key is intended for public websites; never put a Supabase secret key in the website.
