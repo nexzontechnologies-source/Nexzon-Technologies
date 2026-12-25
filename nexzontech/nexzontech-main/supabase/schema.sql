@@ -17,9 +17,11 @@ create table if not exists public.inquiries (
 );
 
 alter table public.inquiries enable row level security;
+alter table public.inquiries force row level security;
 revoke all on table public.inquiries from anon, authenticated;
 grant select, insert, update on table public.inquiries to service_role;
 grant usage, select on sequence public.inquiries_id_seq to service_role;
+revoke all on sequence public.inquiries_id_seq from anon, authenticated;
 grant insert (name, email, service, idea) on table public.inquiries to anon;
 grant usage on sequence public.inquiries_id_seq to anon;
 

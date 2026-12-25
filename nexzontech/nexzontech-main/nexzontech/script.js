@@ -150,17 +150,6 @@ function addChatMessage(message, type) {
   chatBody.scrollTop = chatBody.scrollHeight;
 }
 
-function assistantReply(question) {
-  const normalized = question.toLowerCase();
-  if (normalized.includes("price")) {
-    return "Our websites start at ₹15,000. Tell me what you’re building and I’ll point you to the right starting package.";
-  }
-  if (normalized.includes("service")) {
-    return "For a business, the Basic Business Website is a great place to start. For online selling, choose E-commerce. Need something different? We can shape a Custom Website.";
-  }
-  return "Absolutely. Share your idea, preferred timeline, and the best way to reach you. I’ll help you take the next step.";
-}
-
 chatForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const input = chatForm.elements.message;
@@ -168,7 +157,8 @@ chatForm.addEventListener("submit", (event) => {
   if (!question) return;
   input.value = "";
   addChatMessage(question, "user");
-  window.setTimeout(() => addChatMessage(assistantReply(question), "bot"), 350);
+  const reply = window.NexzonChatAssistant.assistantReply(question);
+  window.setTimeout(() => addChatMessage(reply, "bot"), 250);
 });
 
 document.querySelector(".contact-form").addEventListener("submit", async (event) => {
