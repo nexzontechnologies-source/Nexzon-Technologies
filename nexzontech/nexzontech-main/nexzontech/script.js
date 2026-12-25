@@ -202,9 +202,10 @@ document.querySelector(".contact-form").addEventListener("submit", async (event)
       ? await response.json()
       : {};
     if (!response.ok) {
-      throw new Error(result.message || result.error || (hasJsonResponse
-        ? "Unable to send your enquiry"
-        : "The online enquiry service isn’t connected yet. Please email nexzontechnologies@gmail.com."));
+      if (!hasJsonResponse) {
+        throw new Error("The online enquiry service isn’t connected yet. Please email nexzontechnologies@gmail.com.");
+      }
+      throw new Error(`${result.message || result.error || "Unable to send your enquiry"} (HTTP ${response.status})`);
     }
     form.reset();
     status.textContent = "Thanks — your enquiry has been received. Nexzon Technologies will follow up.";
