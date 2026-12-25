@@ -2,9 +2,9 @@
 
 ## Live website
 
-**[Open the Nexzon Technologies website](https://devraval-14623.github.io/nexzontech/)**
+**[Open the Nexzon Technologies website](https://nexzontechnologies-source.github.io/Nexzon-Technologies/)**
 
-Use the live website link above to view the site. This GitHub repository page shows the source code and project documentation.
+The repository's root page forwards to the website files in `nexzontech/nexzontech-main/nexzontech/`, so GitHub Pages can serve the site from the repository root.
 
 The website sends project enquiries to the Supabase database through the Node.js backend. The browser never receives the Supabase secret key. Admin dashboard and inquiry API access require the admin password/session; trusted server-side clients can optionally use `ADMIN_API_KEY`.
 
