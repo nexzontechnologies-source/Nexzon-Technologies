@@ -202,7 +202,7 @@ document.querySelector(".contact-form").addEventListener("submit", async (event)
       ? await response.json()
       : {};
     if (!response.ok) {
-      throw new Error(result.error || (hasJsonResponse
+      throw new Error(result.message || result.error || (hasJsonResponse
         ? "Unable to send your enquiry"
         : "The online enquiry service isn’t connected yet. Please email nexzontechnologies@gmail.com."));
     }
