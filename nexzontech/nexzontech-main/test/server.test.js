@@ -58,7 +58,6 @@ test.before(async () => {
     env: {
       ...process.env,
       PORT: String(port),
-      FRONTEND_ORIGIN: allowedOrigin,
       ADMIN_PASSWORD: "test-only-password",
       SUPABASE_URL: supabaseUrl,
       SUPABASE_SECRET_KEY: "sb_secret_test-key",
@@ -69,7 +68,7 @@ test.before(async () => {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     if (child.exitCode !== null) throw new Error(`Test server exited with code ${child.exitCode}`);
     try {
-      const response = await fetch(`${baseUrl}/health`);
+      const response = await fetch(`${baseUrl}/admin/login`);
       if (response.ok) return;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -86,32 +85,6 @@ test.after(async () => {
   if (supabaseServer?.listening) {
     await new Promise((resolve, reject) => supabaseServer.close((error) => error ? reject(error) : resolve()));
   }
-});
-
-test("health check responds for the hosting platform", async () => {
-  const response = await fetch(`${baseUrl}/health`);
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ok: true });
-});
-
-test("only the published site origin can make cross-origin requests", async () => {
-  const response = await fetch(`${baseUrl}/api/inquiries`, {
-    method: "OPTIONS",
-    headers: {
-      Origin: allowedOrigin,
-      "Access-Control-Request-Method": "POST",
-      "Access-Control-Request-Headers": "content-type",
-    },
-  });
-  assert.equal(response.status, 204);
-  assert.equal(response.headers.get("access-control-allow-origin"), allowedOrigin);
-
-  const rejected = await fetch(`${baseUrl}/api/inquiries`, {
-    method: "OPTIONS",
-    headers: { Origin: "https://attacker.example" },
-  });
-  assert.equal(rejected.status, 403);
-  assert.equal(rejected.headers.get("access-control-allow-origin"), null);
 });
 
 test("inquiry records require an admin session", async () => {

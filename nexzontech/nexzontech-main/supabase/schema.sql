@@ -20,6 +20,15 @@ alter table public.inquiries enable row level security;
 revoke all on table public.inquiries from anon, authenticated;
 grant select, insert, update on table public.inquiries to service_role;
 grant usage, select on sequence public.inquiries_id_seq to service_role;
+grant insert (name, email, service, idea) on table public.inquiries to anon;
+grant usage on sequence public.inquiries_id_seq to anon;
+
+drop policy if exists inquiries_public_insert on public.inquiries;
+create policy inquiries_public_insert
+  on public.inquiries
+  for insert
+  to anon
+  with check (true);
 
 create index if not exists inquiries_created_at_idx
   on public.inquiries (created_at desc);

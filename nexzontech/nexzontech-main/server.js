@@ -6,7 +6,6 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const adminPassword = process.env.ADMIN_PASSWORD;
 const adminApiKey = process.env.ADMIN_API_KEY;
-const frontendOrigin = process.env.FRONTEND_ORIGIN;
 const publicDir = path.join(__dirname, "nexzontech");
 const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
 const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
@@ -25,20 +24,6 @@ const services = new Set([
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
-app.use((req, res, next) => {
-  const origin = req.get("origin");
-  if (origin === frontendOrigin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.setHeader("Vary", "Origin");
-  }
-
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(origin === frontendOrigin ? 204 : 403);
-  }
-  next();
-});
 
 const sessions = new Map();
 
@@ -92,10 +77,6 @@ function requireAdmin(req, res, next) {
   if (sessionIsValid || apiKeyIsValid) return next();
   res.redirect("/admin/login");
 }
-
-app.get("/health", (req, res) => {
-  res.json({ ok: true });
-});
 
 app.get("/admin/login", (req, res) => {
   res.sendFile(path.join(__dirname, "admin-login.html"));
