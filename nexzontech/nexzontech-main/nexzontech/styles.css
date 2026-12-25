@@ -216,11 +216,8 @@ h1 em, h2 em {
 .service-card:hover, .service-card:focus-within { transform: translateY(-6px); border-color: rgba(225,38,67,.8); box-shadow: 0 28px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(225,38,67,.14); }
 .service-tag { position: relative; display: flex; width: 100%; justify-content: space-between; color: #9aa3ad; font-size: 10px; }
 .service-tag span { font-family: var(--sans); font-size: 15px; }
-.service-glyph { position: relative; margin-top: 42px; color: var(--accent); font-size: 34px; line-height: 1; }
-.service-card:nth-child(4n + 2) .service-glyph { color: #f06b80; }
-.service-card:nth-child(4n + 3) .service-glyph { color: #b8ebdd; }
-.service-card:nth-child(4n) .service-glyph { color: #c6a7eb; }
-.service-card h3 { position: relative; max-width: 240px; margin: 25px 0 14px; font-family: var(--serif); font-size: 29px; font-weight: 500; line-height: 1.05; }
+.service-icon { position: relative; display: block; width: 132px; height: 132px; margin: 8px auto 0; object-fit: contain; }
+.service-card h3 { position: relative; max-width: 100%; margin: 12px 0 10px; font-family: var(--serif); font-size: clamp(23px, 2vw, 28px); font-weight: 500; line-height: 1.05; }
 .service-card p { position: relative; min-height: 58px; margin: 0 0 16px; color: #b4bbc4; font-size: 13px; line-height: 1.45; }
 .starting { position: relative; width: 100%; margin-top: auto; border-top: 1px solid rgba(220,226,232,.14); padding-top: 15px; color: #b4bbc4; font-size: 13px; }
 .starting strong { margin-left: 10px; color: var(--paper); font-size: 18px; font-weight: 600; }
@@ -368,8 +365,7 @@ h1 em, h2 em {
   .intro { gap: 55px; padding-top: 78px; padding-bottom: 75px; }
   .steps-strip { grid-template-columns: 1fr; gap: 18px; }
   .service-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .service-card { min-height: 315px; }
-  .service-card h3 { margin-top: 36px; }
+  .service-card { min-height: 390px; }
   .showcase-heading { gap: 30px; }
   .showcase-grid { grid-template-columns: 1fr; }
   .showcase-tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
@@ -434,9 +430,9 @@ h1 em, h2 em {
   .section-lede { font-size: 14px; }
   .service-grid { margin-top: 38px; }
   .service-track { grid-template-columns: 1fr; gap: 16px; }
-  .service-card { min-height: 300px; padding: 20px 19px; }
-  .service-glyph { margin-top: 30px; }
-  .service-card h3 { margin-top: 26px; font-size: 28px; }
+  .service-card { min-height: 370px; padding: 20px 19px; }
+  .service-icon { width: 116px; height: 116px; }
+  .service-card h3 { font-size: 27px; }
   .service-card p { min-height: 0; }
   .fine-print { line-height: 1.5; }
   .service-showcase { padding-top: 78px; padding-bottom: 82px; }
