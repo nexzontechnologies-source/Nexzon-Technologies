@@ -182,6 +182,11 @@ document.querySelector(".contact-form").addEventListener("submit", async (event)
   const idea = String(fields.get("idea")).trim();
   const status = document.querySelector(".form-status");
   const submitButton = form.querySelector('[type="submit"]');
+  if (idea.length < 10 || idea.length > 5000) {
+    status.textContent = "Please describe your project in 10 to 5,000 characters.";
+    form.elements.idea.focus();
+    return;
+  }
   submitButton.disabled = true;
   status.textContent = "Sending your enquiry…";
   try {
@@ -202,6 +207,9 @@ document.querySelector(".contact-form").addEventListener("submit", async (event)
       ? await response.json()
       : {};
     if (!response.ok) {
+      if (result.message?.includes("inquiries_idea_check")) {
+        throw new Error("Please describe your project in 10 to 5,000 characters.");
+      }
       if (!hasJsonResponse) {
         throw new Error("The online enquiry service isn’t connected yet. Please email nexzontechnologies@gmail.com.");
       }
