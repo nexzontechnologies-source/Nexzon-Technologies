@@ -38,6 +38,10 @@ const chatPanel = document.querySelector(".chatbot-panel");
 const chatToggle = document.querySelector(".chat-toggle");
 const chatBody = document.querySelector(".chatbot-body");
 const chatForm = document.querySelector(".chatbot-form");
+const configuredApiUrl = document.querySelector('meta[name="inquiry-api-base-url"]')?.content;
+const apiBaseUrl = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  ? window.location.origin
+  : configuredApiUrl || window.location.origin;
 
 function scrollToSection(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -183,7 +187,7 @@ document.querySelector(".contact-form").addEventListener("submit", async (event)
   submitButton.disabled = true;
   status.textContent = "Sending your enquiry…";
   try {
-    const response = await fetch("/api/inquiries", {
+    const response = await fetch(`${apiBaseUrl}/api/inquiries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, service, idea }),

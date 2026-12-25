@@ -6,10 +6,13 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const adminPassword = process.env.ADMIN_PASSWORD;
 const adminApiKey = process.env.ADMIN_API_KEY;
+const frontendOrigin = process.env.FRONTEND_ORIGIN;
 const publicDir = path.join(__dirname, "nexzontech");
 const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
-const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseApiKey = supabaseSecretKey || supabaseServiceRoleKey;
+const sessionDurationMs = 8 * 60 * 60 * 1000;
 const services = new Set([
   "Basic Business Website",
   "Restaurant Website",
@@ -22,19 +25,33 @@ const services = new Set([
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (origin === frontendOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Vary", "Origin");
+  }
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(origin === frontendOrigin ? 204 : 403);
+  }
+  next();
+});
 
 const sessions = new Map();
 
 function hasSupabaseConfig() {
-  return Boolean(supabaseUrl && supabasePublishableKey && supabaseSecretKey);
+  return Boolean(supabaseUrl && supabaseApiKey);
 }
 
 async function supabaseRequest(endpoint, { method = "GET", body, prefer } = {}) {
   const response = await fetch(`${supabaseUrl}/rest/v1/${endpoint}`, {
     method,
     headers: {
-      apikey: supabasePublishableKey,
-      Authorization: `Bearer ${supabaseSecretKey}`,
+      apikey: supabaseApiKey,
+      ...(supabaseSecretKey ? {} : { Authorization: `Bearer ${supabaseServiceRoleKey}` }),
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       ...(prefer ? { Prefer: prefer } : {}),
     },
@@ -61,7 +78,9 @@ function readCookies(req) {
 
 function requireAdmin(req, res, next) {
   const token = readCookies(req).nexzon_admin;
-  const sessionIsValid = token && sessions.has(token);
+  const sessionExpiresAt = token ? sessions.get(token) : undefined;
+  const sessionIsValid = sessionExpiresAt && sessionExpiresAt > Date.now();
+  if (token && !sessionIsValid) sessions.delete(token);
   const authorization = req.get("authorization") || "";
   const apiKey = authorization.match(/^Bearer (.+)$/i)?.[1];
   const providedKey = Buffer.from(apiKey || "");
@@ -73,6 +92,10 @@ function requireAdmin(req, res, next) {
   if (sessionIsValid || apiKeyIsValid) return next();
   res.redirect("/admin/login");
 }
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true });
+});
 
 app.get("/admin/login", (req, res) => {
   res.sendFile(path.join(__dirname, "admin-login.html"));
@@ -89,17 +112,17 @@ app.post("/admin/login", (req, res) => {
   if (!valid) return res.status(401).json({ error: "Invalid password" });
 
   const token = crypto.randomBytes(32).toString("hex");
-  sessions.set(token, Date.now());
+  sessions.set(token, Date.now() + sessionDurationMs);
   res.setHeader(
     "Set-Cookie",
-    `nexzon_admin=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${60 * 60 * 8}`
+    `nexzon_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${sessionDurationMs / 1000}`
   );
   res.json({ ok: true });
 });
 
 app.post("/admin/logout", requireAdmin, (req, res) => {
   sessions.delete(readCookies(req).nexzon_admin);
-  res.setHeader("Set-Cookie", "nexzon_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
+  res.setHeader("Set-Cookie", "nexzon_admin=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0");
   res.json({ ok: true });
 });
 

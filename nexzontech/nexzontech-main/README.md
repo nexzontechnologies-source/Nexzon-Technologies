@@ -10,11 +10,11 @@ The website sends project enquiries to the Supabase database through the Node.js
 
 ## Configure inquiry storage
 
-The Supabase project URL and publishable key are already filled in `.env.example`. The publishable key is safe to use as an identifier, but cannot create the table or access private inquiry records.
+The Supabase project URL is prefilled in `.env.example`; its secret-key value is a placeholder and must be set privately in Render.
 
 1. In the Supabase dashboard for project `kumgthflgivumasgsvao`, open **SQL Editor**, create a query, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the table and keeps public reads and writes disabled.
-2. Deploy this repository's Node.js server to a Node.js host. **GitHub Pages only serves the static website; it cannot run `server.js` or process `/api/inquiries`.** Serve the website and Node server from the same host so the form's `/api/inquiries` endpoint works.
-3. In the Node host's environment settings, add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and `ADMIN_PASSWORD`. Create a Supabase secret key in **Project Settings → API Keys** and enter it directly in the host's secret/environment settings. Do not put it in website JavaScript, Git, or chat. Choose your own strong admin password there as well.
-4. Deploy the server with `npm install` followed by `npm start`. Open `/admin` on that Node host and sign in with `ADMIN_PASSWORD` to view enquiries.
+2. Deploy the API using the repository's `render.yaml` Blueprint. GitHub Pages serves the public website; Render runs the Node.js API because GitHub Pages cannot run `server.js`. The public form sends inquiries to the Render API.
+3. When Render asks for environment values, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `ADMIN_PASSWORD`. Create the Supabase secret key in **Project Settings → API Keys** and enter it directly in Render's secret settings. Do not put it in website JavaScript, Git, or chat. Choose a strong admin password. Keep `FRONTEND_ORIGIN` set to `https://nexzontechnologies-source.github.io`.
+4. Run the SQL in step 1 before sending a test inquiry. Only the server-side service-role key can read inquiry rows; database row-level security denies public reads. Sign in at `https://nexzontechnologies-inquiries-api.onrender.com/admin/login` with `ADMIN_PASSWORD` to review submissions. If Render assigns a different service URL, update `inquiry-api-base-url` in `nexzontech/index.html` and publish the site again.
 
-For local development, copy `.env.example` to `.env`, replace the placeholder `SUPABASE_SECRET_KEY` with your project secret key, and set a private `ADMIN_PASSWORD` before starting the server.
+For local development, copy `.env.example` to `.env`, set the Supabase secret key and a private `ADMIN_PASSWORD`, then run `npm install` and `npm start`.

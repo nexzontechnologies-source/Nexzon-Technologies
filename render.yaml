@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: nexzontechnologies-inquiries-api
+    runtime: node
+    plan: free
+    rootDir: nexzontech/nexzontech-main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: FRONTEND_ORIGIN
+        value: https://nexzontechnologies-source.github.io
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
